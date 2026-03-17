@@ -1,0 +1,61 @@
+# version: '3.8'  # 已废弃，新版本docker compose不需要
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: birth-email-backend
+    restart: unless-stopped
+    ports:
+      - "5005:5005"  # 映射到主机5005端口（避免与现有容器冲突）
+    environment:
+      - TZ=Asia/Shanghai
+      - SQL_SERVER=${SQL_SERVER:-10.119.2.152}
+      - SQL_PORT=${SQL_PORT:-1433}
+      - SQL_DATABASE=${SQL_DATABASE:-staff}
+      - SQL_USERNAME=${SQL_USERNAME:-staff}
+      - SQL_PASSWORD=${SQL_PASSWORD:-Hr9rlZ4y}
+      - FLASK_ENV=production
+    volumes:
+      # 数据目录（持久化）
+      - ./backend/uploads:/app/uploads
+      - ./backend/assets:/app/assets
+      - ./backend/logs:/app/logs
+      # 代码目录（开发模式：代码修改后只需重启容器）
+      # 注意：如果修改了 requirements.txt，仍需要重建镜像
+      - ./backend/app:/app/app
+      - ./backend/run.py:/app/run.py
+    networks:
+      - birth-email-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5005/birth-email/api/config/email').read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: birth-email-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"  # 映射到主机8080端口，由nginx代理
+    depends_on:
+      - backend
+    networks:
+      - birth-email-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/birth-email/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  birth-email-network:
+    driver: bridge
+    name: birth-email-network
+

@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+logs/*.log
+*.log
+
+# Uploads (这些会通过volume挂载)
+uploads/*
+!uploads/.gitkeep
+
+# 其他
+.DS_Store
+*.bak
+*.tmp
+
+# 注意：不要忽略 drivers/ 目录，需要包含驱动包
+# !drivers/msodbcsql17.deb
+
+

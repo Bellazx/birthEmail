@@ -1,0 +1,5 @@
+# 忽略驱动包文件（文件较大，建议使用Git LFS或外部存储）
+*.deb
+# 但保留README和.gitkeep
+!README.md
+!.gitkeep
